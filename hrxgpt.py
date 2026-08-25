@@ -4,11 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-hrxgptfn = ChatGroq(
-    model="openai/gpt-oss-20b",
-    temperature=0,
-    api_key=os.getenv("GROQ_API_KEY")
-)
+_client = None
 
 system_prompt = """You are an educational AI assistant.
 
@@ -34,12 +30,25 @@ Use only the sections relevant to the question."""
 
 
 def ask_ai(user_prompt):
+    global _client
+
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured.")
+
+    if _client is None:
+        _client = ChatGroq(
+            model="openai/gpt-oss-20b",
+            temperature=0,
+            api_key=api_key
+        )
+
     messages = [
         ("system", system_prompt),
         ("human", user_prompt)
     ]
 
-    result = hrxgptfn.invoke(messages)
+    result = _client.invoke(messages)
 
     return result.content
 
