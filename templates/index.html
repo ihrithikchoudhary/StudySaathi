@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    >
 
     <title>StudySaathi</title>
 
@@ -72,6 +75,8 @@
         body {
             width: 100%;
             height: 100%;
+            overflow: hidden;
+            touch-action: manipulation;
         }
 
         body {
@@ -96,6 +101,8 @@
         .app {
             width: 100%;
             height: 100vh;
+            height: 100dvh;
+            height: var(--app-height, 100dvh);
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -108,6 +115,7 @@
         .header {
             height: 64px;
             min-height: 64px;
+            flex: 0 0 64px;
 
             display: flex;
             align-items: center;
@@ -225,9 +233,12 @@
 
         .chat-container {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
 
-            padding: 30px 18px 170px;
+            padding: 30px 18px 24px;
         }
 
         .chat-content {
@@ -242,7 +253,7 @@
         ========================== */
 
         .welcome {
-            min-height: calc(100vh - 220px);
+            min-height: 100%;
 
             display: flex;
             flex-direction: column;
@@ -668,20 +679,12 @@
         ========================== */
 
         .input-area {
-            position: fixed;
-
-            left: 0;
-            right: 0;
-            bottom: 0;
+            flex: 0 0 auto;
 
             padding: 15px 18px 18px;
 
-            background:
-                linear-gradient(
-                    to top,
-                    #f7f8fc 70%,
-                    rgba(247, 248, 252, 0)
-                );
+            background: #f7f8fc;
+            border-top: 1px solid rgba(229, 231, 235, 0.8);
 
             z-index: 20;
         }
@@ -870,11 +873,11 @@
             }
 
             .chat-container {
-                padding: 20px 12px 165px;
+                padding: 20px 12px 18px;
             }
 
             .welcome {
-                min-height: calc(100vh - 200px);
+                min-height: 100%;
             }
 
             .welcome h1 {
@@ -1132,6 +1135,11 @@
     const clearBtn =
         document.getElementById("clearBtn");
 
+    const chatStorageKey =
+        "studysaathi-chat-history";
+
+    let chatHistory = [];
+
     /* =========================================================
        MARKED CONFIGURATION
     ========================================================== */
@@ -1140,6 +1148,194 @@
         gfm: true,
         breaks: true
     });
+
+
+    /* =========================================================
+       MOBILE VIEWPORT HEIGHT
+    ========================================================== */
+
+    function updateAppHeight() {
+
+        const height =
+            window.visualViewport ?
+                window.visualViewport.height :
+                window.innerHeight;
+
+        document.documentElement.style.setProperty(
+            "--app-height",
+            height + "px"
+        );
+
+    }
+
+
+    updateAppHeight();
+
+    window.addEventListener(
+        "resize",
+        updateAppHeight
+    );
+
+    if (window.visualViewport) {
+
+        window.visualViewport.addEventListener(
+            "resize",
+            updateAppHeight
+        );
+
+    }
+
+
+    /* =========================================================
+       DISABLE GESTURE ZOOM
+    ========================================================== */
+
+    document.addEventListener(
+        "gesturestart",
+        function(event) {
+
+            event.preventDefault();
+
+        }
+    );
+
+    document.addEventListener(
+        "wheel",
+        function(event) {
+
+            if (event.ctrlKey) {
+                event.preventDefault();
+            }
+
+        },
+        {
+            passive: false
+        }
+    );
+
+    let lastTouchEnd = 0;
+
+    document.addEventListener(
+        "touchend",
+        function(event) {
+
+            const now =
+                Date.now();
+
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+
+            lastTouchEnd =
+                now;
+
+        },
+        {
+            passive: false
+        }
+    );
+
+
+    /* =========================================================
+       LOCAL CHAT MEMORY
+    ========================================================== */
+
+    function loadChatHistory() {
+
+        try {
+
+            const savedHistory =
+                localStorage.getItem(chatStorageKey);
+
+            chatHistory =
+                savedHistory ?
+                    JSON.parse(savedHistory) :
+                    [];
+
+            if (!Array.isArray(chatHistory)) {
+                chatHistory = [];
+            }
+
+        } catch (error) {
+
+            chatHistory = [];
+
+        }
+
+    }
+
+
+    function saveChatHistory() {
+
+        try {
+
+            localStorage.setItem(
+                chatStorageKey,
+                JSON.stringify(chatHistory)
+            );
+
+        } catch (error) {
+
+            console.warn(
+                "Unable to save chat history:",
+                error
+            );
+
+        }
+
+    }
+
+
+    function addChatHistoryMessage(role, content) {
+
+        chatHistory.push({
+            role: role,
+            content: content
+        });
+
+        saveChatHistory();
+
+    }
+
+
+    async function restoreSavedChat() {
+
+        loadChatHistory();
+
+        if (!chatHistory.length) {
+            return;
+        }
+
+        removeWelcome();
+
+        for (const item of chatHistory) {
+
+            if (item.role === "user") {
+
+                createUserMessage(
+                    item.content,
+                    false
+                );
+
+            }
+
+            if (item.role === "assistant") {
+
+                const assistantElement =
+                    createAssistantMessage();
+
+                await renderAssistantResponse(
+                    assistantElement,
+                    item.content
+                );
+
+            }
+
+        }
+
+        scrollToBottom();
+
+    }
 
 
     /* =========================================================
@@ -1210,6 +1406,10 @@
 
         chatContent.innerHTML = "";
 
+        chatHistory = [];
+
+        localStorage.removeItem(chatStorageKey);
+
         createWelcome();
 
         promptInput.value = "";
@@ -1225,7 +1425,7 @@
        CREATE USER MESSAGE
     ========================================================== */
 
-    function createUserMessage(text) {
+    function createUserMessage(text, shouldSave = true) {
 
         const message =
             document.createElement("div");
@@ -1250,6 +1450,10 @@
         `;
 
         chatContent.appendChild(message);
+
+        if (shouldSave) {
+            addChatHistoryMessage("user", text);
+        }
 
         scrollToBottom();
 
@@ -1633,6 +1837,11 @@
                 data.response
             );
 
+            addChatHistoryMessage(
+                "assistant",
+                data.response
+            );
+
 
         } catch (error) {
 
@@ -1645,6 +1854,10 @@
                 createAssistantMessage();
 
 
+            const errorMessage =
+                error.message ||
+                "Unable to connect to StudySaathi.";
+
             errorElement.innerHTML = `
 
                 <p>
@@ -1652,13 +1865,15 @@
                 </p>
 
                 <p>
-                    ${escapeHTML(
-                        error.message ||
-                        "Unable to connect to StudySaathi."
-                    )}
+                    ${escapeHTML(errorMessage)}
                 </p>
 
             `;
+
+            addChatHistoryMessage(
+                "assistant",
+                "**Sorry, something went wrong.**\n\n" + errorMessage
+            );
 
         } finally {
 
@@ -1707,6 +1922,8 @@
         "click",
         clearChat
     );
+
+    restoreSavedChat();
 
 
     /* =========================================================
