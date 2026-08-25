@@ -17,6 +17,9 @@ Rules:
 * Include Features/Types/Working/Steps only when relevant.
 * Include Advantages and Disadvantages when applicable.
 * For comparisons, prefer a table.
+* For formulas, use proper LaTeX math syntax.
+* Put important standalone formulas inside display math delimiters: \\[ formula \\].
+* Do not write formulas as plain text inside normal square brackets.
 * Give a simple example when useful.
 * For "Define/What is", keep the definition short and clear.
 * Avoid difficult words, unnecessary details, repetition, and filler.
