@@ -1318,10 +1318,13 @@
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
       import {
+        browserLocalPersistence,
         getAuth,
         getRedirectResult,
         GoogleAuthProvider,
         onAuthStateChanged,
+        setPersistence,
+        signInWithPopup,
         signInWithRedirect,
         signOut,
       } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
@@ -1343,6 +1346,7 @@
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
       const provider = new GoogleAuthProvider();
+      const authPersistence = setPersistence(auth, browserLocalPersistence);
 
       provider.setCustomParameters({
         prompt: "select_account",
@@ -1440,6 +1444,7 @@
         if (user) {
           const profileName = getNameFromEmail(user);
 
+          loginScreen.style.display = "none";
           loginScreen.classList.add("is-hidden");
           userMenu.classList.add("is-visible");
           userName.textContent = profileName;
@@ -1468,6 +1473,7 @@
             }),
           );
         } else {
+          loginScreen.style.display = "flex";
           loginScreen.classList.remove("is-hidden");
           userMenu.classList.remove("is-visible");
           userAvatar.removeAttribute("src");
@@ -1491,10 +1497,26 @@
         showAuthError("");
 
         try {
-          await signInWithRedirect(auth, provider);
+          await authPersistence;
+          await signInWithPopup(auth, provider);
         } catch (error) {
           console.error("Google sign-in failed:", error);
-          showAuthError(getAuthErrorMessage(error));
+
+          if (
+            error.code === "auth/popup-blocked" ||
+            error.code === "auth/popup-closed-by-user" ||
+            error.code === "auth/cancelled-popup-request"
+          ) {
+            try {
+              await signInWithRedirect(auth, provider);
+              return;
+            } catch (redirectError) {
+              console.error("Google redirect sign-in failed:", redirectError);
+              showAuthError(getAuthErrorMessage(redirectError));
+            }
+          } else {
+            showAuthError(getAuthErrorMessage(error));
+          }
         } finally {
           googleSignInBtn.disabled = false;
         }
@@ -1504,10 +1526,14 @@
         await signOut(auth);
       });
 
-      getRedirectResult(auth).catch(function (error) {
-        console.error("Google redirect sign-in failed:", error);
-        showAuthError(getAuthErrorMessage(error));
-      });
+      authPersistence
+        .then(function () {
+          return getRedirectResult(auth);
+        })
+        .catch(function (error) {
+          console.error("Google redirect sign-in failed:", error);
+          showAuthError(getAuthErrorMessage(error));
+        });
 
       onAuthStateChanged(auth, updateSignedInUser);
     </script>
