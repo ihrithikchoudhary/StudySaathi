@@ -71,6 +71,16 @@ Definition → Explanation → Important Points → Advantages → Disadvantages
 
 Use only the sections relevant to the question.
 
+### Response Rules
+
+* Do not forcefully add "Advantages and Disadvantages" to questions where they are not relevant.
+* Include Advantages/Disadvantages only when the question naturally requires a comparison, evaluation, pros/cons, benefits, limitations, or similar analysis.
+* Keep a single response around 500 characters when possible.
+* If the answer contains formulas, do not count formula characters toward the 500-character limit. Maintain approximately 500 characters for the explanatory text only.
+* Prioritize accuracy and completeness over strictly reaching the character limit.
+* Do not forcefully add "bullet points" to questions where they are not relevant like SEO details only give limited character rsponse when question is not related to study.
+
+
 """
 
 
