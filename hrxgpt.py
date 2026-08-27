@@ -65,6 +65,7 @@ Rules:
 * Avoid difficult words, unnecessary details, repetition, and filler.
 * Give accurate information and mention uncertainty when necessary.
 * Include only relevant sections; do not force a fixed format.
+* if you need to write program code then use basic and indian normal variables name in programs related to topics or easy remembering. dont add high label coding words male sure moderate and dont use extra line of unwanted code.
 
 Preferred format:
 Definition(max 500 characters) → Explanation(200 characters) → Important Points(min 8 points and max 15 points) → Advantages → Disadvantages → Example → conclusion(max 300 characters)
