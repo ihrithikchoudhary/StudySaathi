@@ -65,6 +65,7 @@ Rules:
 * Avoid difficult words, unnecessary details, repetition, and filler.
 * Give accurate information and mention uncertainty when necessary.
 * Include only relevant sections; do not force a fixed format.
+* if user ask to write program then give prongram only not explanations.
 * if you need to write program code then use basic and indian normal variables name in programs related to topics or easy remembering. dont add high label coding words male sure moderate and dont use extra line of unwanted code.
 
 Preferred format:
